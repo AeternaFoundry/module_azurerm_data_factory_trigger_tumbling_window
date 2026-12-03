@@ -57,6 +57,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_trigger_tumbling_windows : (
+        can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.name))
+      )
+    ])
+    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
+        contains(["Hour", "Minute", "Month"], v.frequency)
+      )
+    ])
+    error_message = "must be one of: Hour, Minute, Month"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
         v.interval >= 1
       )
     ])
@@ -65,10 +81,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_trigger_tumbling_windows : (
+        can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.pipeline.name))
+      )
+    ])
+    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
         v.annotations == null || (alltrue([for x in v.annotations : length(x) > 0]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
+        v.delay == null || (can(regex("^\\-?((\\d+)\\.)?(\\d\\d):(60|([0-5][0-9])):(60|([0-5][0-9]))", v.delay)))
+      )
+    ])
+    error_message = "invalid timespan, must be of format hh:mm:ss"
   }
   validation {
     condition = alltrue([
@@ -102,6 +134,22 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
+        v.trigger_dependency == null || alltrue([for item in v.trigger_dependency : (item.offset == null || (can(regex("^\\-?((\\d+)\\.)?(\\d\\d):(60|([0-5][0-9])):(60|([0-5][0-9]))", item.offset))))])
+      )
+    ])
+    error_message = "invalid timespan, must be of format hh:mm:ss"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
+        v.trigger_dependency == null || alltrue([for item in v.trigger_dependency : (item.size == null || (can(regex("^\\-?((\\d+)\\.)?(\\d\\d):(60|([0-5][0-9])):(60|([0-5][0-9]))", item.size))))])
+      )
+    ])
+    error_message = "invalid timespan, must be of format hh:mm:ss"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
