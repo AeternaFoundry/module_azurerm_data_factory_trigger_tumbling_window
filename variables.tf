@@ -21,6 +21,11 @@ Optional:
     - retry (block):
         - count (required)
         - interval (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - trigger_dependency (block):
         - offset (optional)
         - size (optional)
@@ -47,6 +52,12 @@ EOT
     retry = optional(object({
       count    = number
       interval = optional(number)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     trigger_dependency = optional(list(object({
       offset       = optional(string)
