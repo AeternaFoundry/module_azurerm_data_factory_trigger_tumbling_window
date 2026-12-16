@@ -71,7 +71,15 @@ EOT
         can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.name))
       )
     ])
-    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+    error_message = "invalid name, see https://docs.microsoft.com/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_tumbling_windows : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -79,7 +87,7 @@ EOT
         contains(["Hour", "Minute", "Month"], v.frequency)
       )
     ])
-    error_message = "must be one of: Hour, Minute, Month"
+    error_message = "must be one of: \"Hour\", \"Minute\", \"Month\""
   }
   validation {
     condition = alltrue([
@@ -95,7 +103,7 @@ EOT
         can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.pipeline.name))
       )
     ])
-    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+    error_message = "invalid name, see https://docs.microsoft.com/azure/data-factory/naming-rules"
   }
   validation {
     condition = alltrue([
@@ -161,6 +169,6 @@ EOT
     ])
     error_message = "invalid timespan, must be of format hh:mm:ss"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
